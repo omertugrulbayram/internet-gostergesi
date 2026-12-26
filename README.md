@@ -89,7 +89,7 @@ Uygulamayı kuramayan biri varsa onu elle ekleyip tahmini GB'ını yazabilirsin.
 
 - Hesap yok, sunucu yok, reklam yok, izleme yok. İnternete hiçbir şey göndermez.
 - Hangi siteye girdiğine bakmaz, onu görmez.
-- Yalnız ortak ağa bağlıyken konuşur. Kafede ya da evde susar.
+- Yalnız ortak ağa bağlıyken konuşur. Başka bir Wi-Fi'da susar.
 - Yerel iletiler şifresizdir. Aynı Wi-Fi'daki meraklı biri bunları okuyabilir ya da sahte bir ad ve sayı yollayabilir. Arkadaş arası bir sayaç bu, mahkeme delili değil. 🙂
 
 ## 🤔 Sık sorulanlar

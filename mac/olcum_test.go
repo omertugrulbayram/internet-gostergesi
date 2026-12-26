@@ -104,3 +104,17 @@ func TestIletiGecerli(t *testing.T) {
 		}
 	}
 }
+
+func TestVisCoz(t *testing.T) {
+	for g, b := range map[string]string{
+		"M-DM-0nternet GM-CM-6stergesi": "İnternet Göstergesi",
+		"IM-EM-^_M-DM-1k":               "Işık",
+		"Google Chrome":                 "Google Chrome",
+		"İnternet Göstergesi":           "İnternet Göstergesi",
+		"BM-W Kayıt":                    "BM-W Kayıt", // çözülünce bozuk metin çıkıyor, olduğu gibi kalmalı
+	} {
+		if c := visCoz(g); c != b {
+			t.Errorf("%q -> %q, beklenen %q", g, c, b)
+		}
+	}
+}

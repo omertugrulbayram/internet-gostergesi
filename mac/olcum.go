@@ -6,16 +6,20 @@ package main
 
 import (
 	"net"
+	"os"
 	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Denemede gerçek komutların yerine geçirilebilir.
 var komut = func(ad string, arg ...string) string {
-	b, err := exec.Command(ad, arg...).Output()
+	c := exec.Command(ad, arg...)
+	c.Env = append(os.Environ(), "LC_ALL=en_US.UTF-8") // launchd dil ayarı vermez, Türkçe harfler bozulur
+	b, err := c.Output()
 	if err != nil {
 		return ""
 	}
@@ -119,9 +123,28 @@ func programlar() map[string]Prog {
 }
 
 // "/Applications/Google Chrome.app/…/Google Chrome Helper.app/…" -> "Google Chrome"
+// ps, dil ayarı yoksa "İ" yerine "M-DM-0" yazar (vis biçimi). Geri çevirir; sonuç düzgün metin değilse dokunmaz.
+func visCoz(s string) string {
+	var b []byte
+	for i := 0; i < len(s); i++ {
+		switch {
+		case strings.HasPrefix(s[i:], "M-^") && i+3 < len(s):
+			b, i = append(b, 0x80|s[i+3]^0x40), i+3
+		case strings.HasPrefix(s[i:], "M-") && i+2 < len(s):
+			b, i = append(b, 0x80|s[i+2]), i+2
+		default:
+			b = append(b, s[i])
+		}
+	}
+	if !utf8.Valid(b) {
+		return s
+	}
+	return string(b)
+}
+
 func programAdi(anahtar string) string {
 	n := strings.LastIndex(anahtar, ".")
-	yol := strings.TrimSpace(komut("/bin/ps", "-p", anahtar[n+1:], "-o", "comm="))
+	yol := visCoz(strings.TrimSpace(komut("/bin/ps", "-p", anahtar[n+1:], "-o", "comm=")))
 	if k := strings.Index(yol, ".app/"); k > 0 {
 		return yol[strings.LastIndex(yol[:k], "/")+1 : k]
 	}
