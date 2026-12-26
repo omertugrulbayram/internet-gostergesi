@@ -1,0 +1,10 @@
+bin/
+obj/
+dagitim/
+logo/
+mac/gomulu/
+mac/cikti/
+araclar/
+gorseller/log_*
+gorseller/ref_*
+__pycache__/

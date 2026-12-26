@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İnternet Göstergesi</title>
+<style>
+:root{
+  color-scheme:light;
+  --plane:#eef1f4; --surface:#ffffff; --ink:#191919; --ink2:#5c6066; --hair:#dfe3e7;
+  --sen:#257de0; --ark:#f47230; --kayip:#00b894; --kalan:#dde2e7; --gizli:#a9b0b8; --iz:#cce3fd;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --plane:#101214; --surface:#191919; --ink:#efefef; --ink2:#a3a6aa; --hair:#303030;
+  --sen:#338ced; --ark:#e76624; --kayip:#00a888; --kalan:#34383c; --gizli:#70757b; --iz:#17324f;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:400 15px/1.45 Bahnschrift,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:22px 24px 48px}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:22px} header h1{display:flex;align-items:center;gap:11px} h2{font-size:17px}
+p{margin:0}
+.not{color:var(--ink2);font-size:13.5px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+#canli{display:flex;gap:18px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+#canli b{color:var(--ink);font-weight:600;display:inline-block;min-width:84px;text-align:right}
+section{background:var(--surface);border-radius:10px;padding:22px 24px;margin-bottom:14px;min-width:0}
+input,select,button{font:inherit;color:inherit;background:transparent;border:1px solid var(--hair);border-radius:6px;padding:5px 9px;min-height:34px}
+button{cursor:pointer} button:hover,select:hover,input:hover{border-color:var(--ink2)}
+:focus-visible{outline:2px solid var(--sen);outline-offset:2px}
+
+/* paket */
+.paket{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:30px;align-items:start}
+.kahraman{font-size:clamp(48px,6vw,68px);line-height:1;font-weight:600;letter-spacing:-.025em;margin:4px 0 6px}
+#izgara{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:2px;margin-top:18px}
+#izgara i{aspect-ratio:1;border-radius:2px;background:var(--kalan);transition:opacity .15s}
+#izgara i.sen{background:var(--sen)} #izgara i.ark{background:var(--ark)} #izgara i.kayip{background:var(--kayip)}
+#izgara.vurgu i{opacity:.18} #izgara.vurgu i.on{opacity:1}
+.defter{border-collapse:collapse;width:100%}
+.defter td{padding:8px 0;border-bottom:1px solid var(--hair);vertical-align:middle}
+.defter tr:last-child td{border-bottom:0}
+.defter td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.defter .say{font-size:19px;font-weight:600}
+.defter input[type=number]{width:92px;text-align:right;font-weight:600;font-size:17px;appearance:textfield;-moz-appearance:textfield}
+.defter input::-webkit-inner-spin-button{display:none}
+.defter input[type=text]{width:100%;max-width:170px}
+.defter select{max-width:180px}
+.kutu{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:9px;vertical-align:-1px;flex:none}
+.ad{display:flex;align-items:center;min-width:0}
+.sil{border:0;padding:2px 8px;min-height:28px;color:var(--ink2)}
+.birim{color:var(--ink2);margin-left:5px}
+
+.sinir{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)} .sinir b{font-weight:600}
+.uyari{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.ana{background:var(--ink);color:var(--surface);border-color:var(--ink);padding:8px 20px;font-weight:600}
+.ana:hover{opacity:.88} .ana:disabled{opacity:.5;cursor:default}
+#kur{max-width:560px;margin:6vh auto 0;padding:30px 32px} #kur label{display:block;margin-top:18px} #kur label>span{display:block;margin-bottom:5px}
+#kur input[type=text],#kur select{width:100%;min-height:40px} #kur .kutucuk{display:flex;gap:10px;align-items:center} #kur .kutucuk input{min-height:0;width:17px;height:17px}
+#kur .kutucuk span{margin:0} #kur p{margin-top:16px} #kur .ana{margin-top:22px;min-height:42px}
+[hidden]{display:none!important}
+
+/* süzgeç */
+.suzgec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 12px}
+.dilim{display:flex;border:1px solid var(--hair);border-radius:7px;background:var(--surface);overflow:hidden}
+.dilim button{border:0;border-radius:0;padding:5px 14px}
+.dilim button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.suzgec select{background:var(--surface)}
+.ozet{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* günler */
+#gunler{position:relative;margin-top:14px}
+#gunler svg{display:block;width:100%;height:220px;overflow:visible}
+#gunler text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+#gunler .deger{fill:var(--ink);font-weight:600}
+#gunler .cubuk{fill:var(--sen)} #gunler[data-secili] .cubuk{fill:var(--iz)} #gunler[data-secili] .secili .cubuk{fill:var(--sen)}
+#gunler g.gun{cursor:pointer;outline:0} #gunler g.gun:hover .zemin,#gunler g.gun:focus-visible .zemin{fill:var(--hair);opacity:.55}
+.zemin{fill:transparent}
+#ipucu{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:6px;padding:7px 11px;font-size:13.5px;line-height:1.4;max-width:300px;opacity:0;transition:opacity .1s}
+#ipucu.var{opacity:1}
+
+.iki{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.basl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sira{list-style:none;margin:14px 0 0;padding:0}
+.sira li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 74px;gap:12px;align-items:center;padding:6px 0}
+.sira .isim{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sira .yol{height:12px}
+.sira .yol i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--sen)}
+.sira .gizli .yol i{background:var(--gizli)}
+.sira .sayi{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.aglar li{grid-template-columns:minmax(0,1fr) 74px;row-gap:3px} .aglar .yol{grid-column:1/-1;order:3;height:8px}
+.kucuk{border:0;padding:4px 0;min-height:0;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+details{margin-top:12px} summary{cursor:pointer;color:var(--ink2);font-size:13.5px}
+.tablo{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.tablo th,.tablo td{text-align:right;padding:5px 0;border-bottom:1px solid var(--hair);font-weight:400}
+.tablo th:first-child,.tablo td:first-child{text-align:left} .tablo th{color:var(--ink2);font-size:13px}
+.kaydir{max-height:300px;overflow:auto}
+@media (max-width:860px){.paket,.iki{grid-template-columns:minmax(0,1fr)}.ozet{margin-left:0}main{padding:16px 14px 40px}section{padding:18px 16px}.sira li{grid-template-columns:minmax(0,120px) minmax(0,1fr) 66px}.aglar li{grid-template-columns:minmax(0,1fr) 66px}#canli{white-space:normal;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><img src="/favicon.ico" alt="" width="30" height="30">İnternet Göstergesi</h1>
+    <div id="canli" aria-live="off"><span id="cAg">Bağlanıyor…</span><span>İndirme <b id="cI">–</b></span><span>Yükleme <b id="cO">–</b></span></div>
+  </header>
+
+  <section id="kur" hidden>
+    <h1 id="kurBas">Kurulum</h1>
+    <p>Yurdun internetini kimin ne kadar kullandığını gösterir. Kuran herkes aynı ekranda görünür.</p>
+    <label><span>Adın</span><input type="text" id="kurAd" maxlength="24" autocomplete="off"></label>
+    <label id="kurAgW"><span>Ortak internetin Wi-Fi adı</span><select id="kurAg"></select></label>
+    <label id="kurAgM" hidden><span>Ortak internetin adı</span><input type="text" id="kurAgAd" maxlength="32" value="Yurt interneti" autocomplete="off"></label>
+    <p id="kurAgNot" hidden>Kurarken yurdun Wi-Fi'ına bağlı ol. Uygulama bu ağı modeminden tanıyacak.</p>
+    <label class="kutucuk"><input type="checkbox" id="kurAcilis" checked><span id="kurAcilisY">Windows açılınca arka planda başlasın</span></label>
+    <p class="not">Aynı Wi-Fi'daki arkadaşların adını, bu ağdaki günlük toplam GB'ını ve paket bilgisini görür. Hangi programı, siteyi ya da başka ağı kullandığını göremez. Bilgiler internete gönderilmez.</p>
+    <p class="not" id="kurIzin">Kur'a basınca Windows bir kez izin ister. Bu izin, arkadaşlarının göstergesini aynı Wi-Fi içinde duyabilmek içindir.</p>
+    <button class="ana" id="kurDugme">Kur</button>
+  </section>
+
+  <div id="pano" hidden>
+  <section class="uyari" id="izinKutu" hidden>
+    <p id="izinY">Arkadaşlarının kullanımını görebilmek için Windows'tan bir kez izin gerekiyor.</p><button class="ana" id="izinDugme">İzin ver</button>
+  </section>
+  <section class="paket">
+    <div>
+      <p id="kUst">Bu bilgisayar, bu dönem</p>
+      <p class="kahraman" id="kSayi">…</p>
+      <p class="not" id="kAlt">Kayıtlar okunuyor. İlk açılışta bir dakika kadar sürer.</p>
+      <div id="izgara" role="img"></div>
+      <p class="not" style="margin-top:8px" id="izNot"></p>
+      <p class="sinir" id="sinir"></p>
+    </div>
+    <div>
+      <table class="defter"><tbody id="defter"></tbody></table>
+      <p style="margin-top:6px"><button class="kucuk" id="kisiEkle">Uygulamayı kurmayan birini ekle</button></p>
+    </div>
+  </section>
+
+  <div class="suzgec">
+    <div class="dilim" id="dilim" role="group" aria-label="Zaman aralığı"></div>
+    <select id="agSec" aria-label="Ağ"></select>
+    <span class="ozet" id="ozet"></span>
+  </div>
+
+  <section>
+    <div class="basl"><h2>Gün gün</h2><p class="not" id="gunNot">Bir güne tıkla, o gün neyin harcadığını gör.</p></div>
+    <div id="gunler"></div>
+    <details><summary>Tablo olarak göster</summary><div class="kaydir"><table class="tablo" id="gunTablo"></table></div></details>
+  </section>
+
+  <div class="iki">
+    <section>
+      <div class="basl"><h2 id="uygBas">Neye harcandı</h2></div>
+      <ul class="sira" id="uyg"></ul>
+      <button class="kucuk" id="uygHepsi" hidden></button>
+      <p class="not" id="gizliNot" style="margin-top:10px" hidden>Toplam doğru sayılıyor ama işletim sistemi hangi programın harcadığını eksik bildiriyor. Gri kısım bu listedeki programlara da ait olabilir, yani programların gerçek kullanımı burada yazandan fazla olabilir.</p>
+    </section>
+    <section>
+      <h2>Hangi internetten</h2>
+      <ul class="sira aglar" id="aglar"></ul>
+    </section>
+  </div>
+  </div>
+  <p class="not" id="durum"></p>
+  <p id="kaldirK" hidden><button class="kucuk" id="kaldirD">Uygulamayı kaldır</button></p>
+</main>
+<div id="ipucu" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), GB=1024**3, GUNMS=864e5;
+const el=(t,o={},...c)=>{const e=document.createElement(t);for(const k in o)k in e&&k!=='style'?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...c);return e};
+const sayi=(n,b=0)=>n.toLocaleString('tr-TR',{minimumFractionDigits:b,maximumFractionDigits:b});
+const boyut=b=>{const g=b/GB;return g>=100?sayi(g)+' GB':g>=1?sayi(g,1)+' GB':g>=.1?sayi(g,2)+' GB':sayi(b/1024**2)+' MB'};
+const hiz=b=>b>=1024**2?sayi(b/1024**2,1)+' MB/sn':sayi(b/1024)+' KB/sn';
+const gunS=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const once=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return gunS(d)};
+const guzel=t=>new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const kisa=t=>new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+
+// Windows'un verdiği teknik adların okunur karşılığı
+const AD=[[/^the curl executable$/i,'curl (komut satırı indirmesi)'],[/^python/i,'Python'],[/language_server/i,'Antigravity'],[/chatgpt|codex|openai/i,'ChatGPT / Codex'],[/whatsapp/i,'WhatsApp'],[/^claude$|^claude_/i,'Claude (masaüstü)'],[/^brave/i,'Brave'],[/epic ?games|^epic/i,'Epic Games'],[/^git for windows|^git-remote/i,'Git'],[/backgrounddownload/i,'Visual Studio güncelleyici'],[/^node\.js/i,'Node.js'],[/msteams|teams/i,'Teams'],[/^ollama/i,'Ollama'],[/rocketleague/i,'Rocket League']];
+const okunur=a=>{for(const[r,y]of AD)if(r.test(a))return y;return a};
+
+let V={adlar:{},aglar:{}}, AR={}, D={}, A={id:'',ad:'',superbox:[],ortak:{paket:1000,kalan:0,kalanGun:'',yenilenme:10,kisiler:[],yazan:''}};
+let S={aralik:'donem',ag:'*',gun:null,hepsi:false};
+const P=()=>A.ortak;
+
+// Dönem: ayın yenilenme gününden bir sonrakine. Kısa aylarda ayın son günü geçerli.
+const yen=(y,a)=>new Date(y,a,Math.min(P().yenilenme,new Date(y,a+1,0).getDate()),12);
+const donem=k=>{const n=new Date(),y=n.getFullYear(),a=n.getMonth(),e=gunS(n)>=gunS(yen(y,a))?0:-1;return[gunS(yen(y,a+e+k)),gunS(yen(y,a+e+k+1))]};
+const aralik=()=>({ '1':[once(0),'9'],'7':[once(6),'9'],'donem':donem(0),'onceki':donem(-1),'60':['0','9'] })[S.aralik];
+const agAdlari=()=>S.ag==='*'?Object.keys(V.aglar):[S.ag];
+function* kayitlar(aglar,[bas,bit],gun){for(const a of aglar)for(const t in V.aglar[a]||{})if(gun?t===gun:t>=bas&&t<bit)yield[a,V.aglar[a][t]]}
+const topla=(aglar,ar,gun)=>{let i=0,o=0;for(const[,g]of kayitlar(aglar,ar,gun)){i+=g.i;o+=g.o}return{i,o,t:i+o}};
+const ertesi=t=>gunS(new Date(+new Date(t+'T12:00')+GUNMS));
+
+/* ---------- paket ---------- */
+const arkGB=(a,[b,c])=>Object.entries(a.g).reduce((s,[t,m])=>t>=b&&t<c?s+m/1024:s,0);
+function hesap(){
+  const ar=donem(0),p=P(),sen=topla(A.superbox,ar);
+  const ark=Object.entries(AR).map(([id,a])=>({id,ad:a.ad||'Adsız',gb:arkGB(a,ar),son:a.son,bas:a.b>ar[0]?a.b:''}));
+  // "Arkadaşlar" gibi toplu tahminden, uygulamayı kuranların gerçek kullanımı düşülür (tahmini yazan hariç).
+  const kuran=(p.yazan===A.id?0:sen.t/GB)+ark.reduce((s,a)=>a.id===p.yazan?s:s+a.gb,0);
+  const elle=p.kisiler.map((k,x)=>({k,x,gb:k.gun<ar[0]?0:k.tahmin?Math.max(0,k.gb-kuran):+k.gb||0}));
+  const bilinen=sen.t/GB+ark.reduce((s,a)=>s+a.gb,0)+elle.reduce((s,k)=>s+k.gb,0);
+  // Kalan yazıldıktan sonraki günlerin bilinen kullanımı kalandan düşülür.
+  const yazildi=p.kalanGun>=ar[0]&&p.kalanGun!=='';
+  const sr=yazildi?[ertesi(p.kalanGun),'9']:null, sonra=yazildi?topla(A.superbox,sr).t/GB+Object.values(AR).reduce((s,a)=>s+arkGB(a,sr),0):0;
+  const kalan=yazildi?Math.max(0,p.kalan-sonra):Math.max(0,p.paket-bilinen);
+  return{ar,sen,ark,elle,bilinen,yazildi,sonra,kalan,kayip:p.paket-kalan-bilinen};
+}
+function paket(){
+  const h=hesap(),p=P(),iz=$('#izgara'),N=1000,oku=Object.keys(V.aglar).length;
+  if(oku){$('#kSayi').textContent=sayi(h.sen.t/GB)+' GB';$('#kAlt').textContent=`${guzel(D.bas>h.ar[0]?D.bas:h.ar[0])} gününden beri ${A.superbox.join(', ')||'seçili ağ'} üzerinden.${D.bas>h.ar[0]?' Mac önceki günlerin kaydını tutmadığı için sayım kurulduğu gün başladı.':''} ${sayi(h.sen.i/GB)} GB indirme, ${sayi(h.sen.o/GB)} GB yükleme.`}
+  const pay=[['sen','sen',h.sen.t/GB],...h.ark.map(a=>['ark',a.id,a.gb]),...h.elle.map(e=>['ark','e'+e.x,e.gb]),['kayip','kayip',Math.max(0,h.kayip)],['kalan','kalan',h.kalan]];
+  const top=Math.max(p.paket,pay.reduce((s,x)=>s+x[2],0))||1;let kum=0;const dizi=[];
+  for(const x of pay){kum+=x[2];const n=Math.min(N,Math.round(kum/top*N));while(dizi.length<n)dizi.push(x)}
+  while(dizi.length<N)dizi.push(['kalan','kalan']);
+  if(iz.childElementCount!==N)iz.replaceChildren(...dizi.map(()=>el('i')));
+  dizi.forEach(([r,k],x)=>{const c=iz.children[x];if(c.className!==r)c.className=r;c.dataset.k=k});
+  iz.setAttribute('aria-label',`Paket ${sayi(p.paket)} GB: bu bilgisayar ${sayi(h.sen.t/GB)}, arkadaşlar ${sayi(h.bilinen-h.sen.t/GB)}, sahibi belli olmayan ${sayi(Math.max(0,h.kayip))}, kalan ${sayi(h.kalan)} GB`);
+  $('#izNot').textContent=`Her kare ${sayi(top/N,Math.abs(top/N-1)>.04?1:0)} GB.`;
+  const y=(q,m)=>{const e=$(q);if(e)e.textContent=m};
+  y('#dSen',sayi(h.sen.t/GB));y('#dKayip',sayi(Math.max(0,h.kayip)));
+  h.ark.forEach(a=>{const e=document.getElementById('a'+a.id);if(e){e.textContent=sayi(a.gb);document.getElementById('z'+a.id).textContent=gorulme(a.son)+(a.bas?`, ${kisa(a.bas)} gününden beri sayılıyor`:'')}});
+  h.elle.forEach(e=>y('#n'+e.x,e.k.tahmin&&e.gb<e.k.gb-.5?`Kuranlar çıkınca ${sayi(e.gb)} GB kalıyor`:''));
+  y('#dKayipNot',h.kayip<-1?`Yazılan sayılar harcanandan ${sayi(-h.kayip)} GB fazla, birini kontrol et.`:!h.yazildi?'Önce kalan GB\'ı yaz':'Telefonlar, TV, uygulamayı kurmayanlar');
+  y('#dKalanNot',!h.yazildi?'Superbox uygulamasında yazanı gir':h.sonra>=1?`${guzel(p.kalanGun)} günü ${sayi(p.kalan)} yazıldı, sonrası düşüldü`:`${guzel(p.kalanGun)} günü yazıldı`);
+  const kl=$('#iKalan');if(kl&&document.activeElement!==kl)kl.value=h.yazildi?Math.round(h.kalan):'';
+  // Günlük sınır ve gidişat
+  const son=new Date(h.ar[1]+'T00:00'),bas=new Date(h.ar[0]+'T00:00'),gun=Math.max(1,Math.ceil((son-Date.now())/GUNMS)),gecen=Math.max(.5,(Date.now()-bas)/GUNMS),hizi=(p.paket-h.kalan)/gecen,biter=h.kalan/hizi;
+  $('#sinir').replaceChildren(...(h.yazildi?[`${guzel(h.ar[1])} yenilenmesine ${gun} gün var. Kalanın yetmesi için hepiniz toplam `,el('b',{},`günde ${sayi(h.kalan/gun,h.kalan/gun<10?1:0)} GB`),` kullanabilirsiniz. `,biter<gun?`Şimdiye kadar günde ortalama ${sayi(hizi)} GB gitmiş, bu hızla ${biter<1.5?'yaklaşık 1 günde':`${sayi(biter)} günde`} biter.`:'Şimdiki hızla yetiyor.']:[`${guzel(h.ar[1])} günü yenilenecek, ${gun} gün var. Kalan GB'ı yazınca günlük sınırı hesaplar.`]));
+}
+const gorulme=t=>{const d=(Date.now()-t)/6e4;return d<4?'Şu an açık':d<60?`${Math.round(d)} dakika önce`:d<1440?`${Math.round(d/60)} saat önce`:`${Math.round(d/1440)} gün önce`};
+function defter(){
+  const p=P();
+  const alan=(v,ad,degis,ek={})=>{const i=el('input',{type:'number',min:0,value:v,'aria-label':ad,...ek});i.oninput=()=>{degis(Math.max(0,+i.value||0),i);paket();kaydet()};return i};
+  const satir=(ad,deger,anahtar)=>{const r=el('tr',{},el('td',{},ad),el('td',{},...[].concat(deger)));
+    if(anahtar){r.onmouseenter=()=>{$('#izgara').classList.add('vurgu');for(const c of $('#izgara').children)c.classList.toggle('on',c.dataset.k===anahtar)};r.onmouseleave=()=>$('#izgara').classList.remove('vurgu')}return r};
+  const gb=x=>[x,el('span',{className:'birim'},'GB')];
+  const isim=(renk,...m)=>el('div',{className:'ad'},el('span',{className:'kutu',style:`background:var(--${renk})`}),el('div',{style:'min-width:0;flex:1'},...m));
+  const not=(id,m='')=>el('div',{className:'not',id},m);
+  const sil=(ad,f)=>{const b=el('button',{className:'sil',title:'Satırı sil','aria-label':ad+' satırını sil'},'×');b.onclick=f;return b};
+  const ad=el('input',{type:'text',value:A.ad,maxLength:24,'aria-label':'Adın'});ad.oninput=()=>{A.ad=ad.value;kaydet()};
+  const sb=el('select',{'aria-label':'Ortak internet'},...[...new Set([...A.superbox,...Object.keys(V.aglar),...(D.aglar||[])])].map(x=>el('option',{value:x},x)));
+  if(!A.superbox.length)sb.prepend(el('option',{value:''},'Seç'));sb.value=A.superbox[0]||'';sb.onchange=()=>{A.superbox=[sb.value];kaydet();hepsi()};
+  const g=el('select',{'aria-label':'Ayın kaçında yenileniyor'},...Array.from({length:31},(_,n)=>el('option',{value:n+1},`Ayın ${n+1}. günü`)));g.value=p.yenilenme;g.onchange=()=>{p.yenilenme=+g.value;kaydet();hepsi()};
+  $('#defter').replaceChildren(
+    satir('Paket',gb(alan(p.paket,'Paket büyüklüğü (GB)',v=>{if(v>0)p.paket=v}))),
+    satir(isim('sen',ad,not('','Bu bilgisayar')),gb(el('span',{className:'say',id:'dSen'},'…')),'sen'),
+    ...Object.entries(AR).sort((a,b)=>(a[1].ad||'').localeCompare(b[1].ad||'','tr')).map(([id,a])=>{const i=isim('ark',a.ad||'Adsız',not('z'+id));i.append(sil(a.ad,()=>{delete AR[id];fetch('/unut',{method:'POST',body:id});hepsi(1)}));return satir(i,gb(el('span',{className:'say',id:'a'+id},'…')),id)}),
+    ...p.kisiler.map((k,x)=>{const n=el('input',{type:'text',value:k.ad,maxLength:24,'aria-label':'Kişi ya da cihaz adı'});n.oninput=()=>{k.ad=n.value;kaydet()};
+      const i=isim('ark',n,not('n'+x));i.append(sil(k.ad,()=>{p.kisiler.splice(x,1);kaydet();defter();paket()}));
+      return satir(i,gb(alan(k.gun<donem(0)[0]?0:k.gb,k.ad+' kullanımı (GB)',v=>{k.gb=v;k.gun=once(0)})),'e'+x)}),
+    satir(isim('kayip','Sahibi belli değil',not('dKayipNot')),gb(el('span',{className:'say',id:'dKayip'},'…')),'kayip'),
+    satir(isim('kalan','Kalan',not('dKalanNot')),gb(alan('','Kalan (GB)',(v,i)=>{if(i.value==='')p.kalanGun='';else{p.kalan=v;p.kalanGun=once(0)}},{id:'iKalan'})),'kalan'),
+    satir('Yenilenme',g), satir('Ortak internet',sb));
+  $('#kisiEkle').hidden=p.kisiler.length>=8;
+}
+$('#kisiEkle').onclick=()=>{P().kisiler.push({ad:'Telefon',gb:0,gun:once(0),tahmin:false});kaydet();defter();paket()};
+let kz,bekliyor=false;const kaydet=()=>{bekliyor=true;clearTimeout(kz);kz=setTimeout(async()=>{try{await fetch('/ayar',{method:'POST',body:JSON.stringify(A)})}finally{bekliyor=false}},400)};
+
+/* ---------- süzgeç ---------- */
+function suzgec(){
+  $('#dilim').replaceChildren(...[['1','Bugün'],['7','7 gün'],['donem','Bu dönem'],['onceki','Geçen dönem'],['60','Hepsi']].map(([k,y])=>{
+    const b=el('button',{'aria-pressed':S.aralik===k},y);b.onclick=()=>{S.aralik=k;S.gun=null;hepsi()};return b}));
+  const s=$('#agSec'),ad=Object.keys(V.aglar).sort((a,b)=>topla([b],['0','9']).t-topla([a],['0','9']).t);
+  s.replaceChildren(el('option',{value:'*'},'Bütün ağlar'),...ad.map(a=>el('option',{value:a},a)));s.value=S.ag;
+}
+$('#agSec').onchange=e=>{S.ag=e.target.value;S.gun=null;hepsi()};
+
+/* ---------- günler ---------- */
+const ip=$('#ipucu');
+const goster=(e,m)=>{ip.replaceChildren(...m.map((x,n)=>el(n?'div':'b',{},x)));ip.classList.add('var');const r=ip.getBoundingClientRect();
+  let x,y;if(e.clientX!=null&&e.type!=='focus'){x=e.clientX+14;y=e.clientY-r.height-12}else{const h=e.target.getBoundingClientRect();x=h.left;y=h.top-r.height-6}
+  ip.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';ip.style.top=Math.max(8,y)+'px'};
+const gizle=()=>ip.classList.remove('var');
+function gunler(){
+  const kutu=$('#gunler'), m={}, ar=aralik(); let bas=ar[0]; const bit=ar[1];
+  for(const[,g]of kayitlar(agAdlari(),ar)){const k=m[g.t]??={i:0,o:0};k.i+=g.i;k.o+=g.o}
+  if(bas==='0')bas=Object.keys(m).sort()[0]||once(29);
+  const gun=[];for(let d=new Date(bas+'T12:00');gunS(d)<=once(0)&&gunS(d)<bit;d=new Date(+d+GUNMS))gun.push(gunS(d));
+  const W=kutu.clientWidth||900,H=220,sol=44,alt=24,ust=18,h=H-alt-ust;
+  const enb=Math.max(...gun.map(t=>m[t]?(m[t].i+m[t].o)/GB:0),.001);
+  const kaba=enb/4,us=10**Math.floor(Math.log10(kaba)),adim=[1,2,5,10].map(x=>x*us).find(x=>x>=kaba),tepe=Math.ceil(enb/adim)*adim;
+  const NS='http://www.w3.org/2000/svg',sv=(t,a,...c)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);e.append(...c);return e};
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':'Günlük kullanım'}), y=v=>ust+h-v/tepe*h;
+  for(let v=0;v<=tepe+1e-9;v+=adim)svg.append(sv('line',{x1:sol,x2:W,y1:y(v),y2:y(v),stroke:'var(--hair)'}),sv('text',{x:sol-8,y:y(v)+4,'text-anchor':'end'},sayi(v,adim<1?(adim<.1?2:1):0)));
+  svg.append(sv('text',{x:0,y:10},'GB'));
+  const b=(W-sol)/gun.length,g=Math.min(24,Math.max(2,b-2)),etk=Math.ceil(62/b),zirve=gun.reduce((a,t)=>(m[t]?m[t].i+m[t].o:0)>(m[a]?m[a].i+m[a].o:0)?t:a,gun[0]);
+  gun.forEach((t,n)=>{const k=m[t]||{i:0,o:0},v=(k.i+k.o)/GB,x=sol+b*n+(b-g)/2,yy=y(v),r=Math.min(4,g/2,ust+h-yy);
+    const G=sv('g',{class:'gun'+(S.gun===t?' secili':''),tabindex:0,role:'button','aria-label':`${guzel(t)}, ${boyut(k.i+k.o)}`},sv('rect',{class:'zemin',x:sol+b*n,y:ust,width:b,height:h}));
+    if(v>0)G.append(sv('path',{class:'cubuk',d:`M${x} ${ust+h}V${yy+r}q0 ${-r} ${r} ${-r}h${g-2*r}q${r} 0 ${r} ${r}V${ust+h}z`}));
+    if(t===(S.gun||zirve)&&v>0)G.append(sv('text',{class:'deger',x:Math.max(sol+14,Math.min(W-16,x+g/2)),y:yy-6,'text-anchor':'middle'},sayi(v,v<10?1:0)));
+    if((gun.length-1-n)%etk===0)svg.append(sv('text',{x:Math.min(W-20,x+g/2),y:H-6,'text-anchor':'middle'},kisa(t)));
+    const ipu=e=>goster(e,[boyut(k.i+k.o),guzel(t),`${boyut(k.i)} indirme, ${boyut(k.o)} yükleme`]);
+    G.onmousemove=ipu;G.onmouseleave=gizle;G.onfocus=ipu;G.onblur=gizle;
+    const sec=()=>{S.gun=S.gun===t?null:t;gizle();gunler();uygulamalar();aglar()};G.onclick=sec;G.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sec()}};
+    svg.append(G)});
+  S.gun?kutu.dataset.secili='':delete kutu.dataset.secili;
+  kutu.replaceChildren(svg);
+  $('#gunNot').textContent=S.gun?`${guzel(S.gun)} seçili. Aynı güne tekrar tıklayınca seçim kalkar.`:'Bir güne tıkla, o gün neyin harcadığını gör.';
+  $('#gunTablo').replaceChildren(el('tr',{},...['Gün','İndirme','Yükleme','Toplam'].map(x=>el('th',{scope:'col'},x))),...gun.slice().reverse().map(t=>{const k=m[t]||{i:0,o:0};return el('tr',{},...[guzel(t),boyut(k.i),boyut(k.o),boyut(k.i+k.o)].map(x=>el('td',{},x)))}));
+  $('#ozet').textContent='Toplam '+boyut(topla(agAdlari(),ar).t);
+}
+
+/* ---------- sıralı çubuklar ---------- */
+function sirala(ul,satirlar,enb){ul.replaceChildren(...satirlar.map(s=>{
+  const li=el('li',{className:s.gizli?'gizli':'',tabIndex:0},el('span',{className:'isim'},s.ad),el('span',{className:'yol'},el('i',{style:`width:${Math.max(.3,s.t/enb*100)}%`})),el('span',{className:'sayi'},boyut(s.t)));
+  const f=e=>goster(e,[s.ad,`${boyut(s.i)} indirme, ${boyut(s.o)} yükleme`,...(s.ek||[])]);li.onmousemove=f;li.onmouseleave=gizle;li.onfocus=f;li.onblur=gizle;return li}))}
+function uygulamalar(){
+  const m={},ar=aralik(),T=topla(agAdlari(),ar,S.gun);let bi=0,bo=0;
+  for(const[,g]of kayitlar(agAdlari(),ar,S.gun))for(const u of g.uyg){if(!u.id)continue;const ad=okunur(V.adlar[u.id]||u.id),k=m[ad]??={ad,i:0,o:0};k.i+=u.i;k.o+=u.o;bi+=u.i;bo+=u.o}
+  const l=Object.values(m).map(k=>({...k,t:k.i+k.o})).sort((a,b)=>b.t-a.t);
+  const gi=Math.max(0,T.i-bi),go=Math.max(0,T.o-bo),gz={ad:'Programı bilinmiyor',i:gi,o:go,t:gi+go,gizli:true};
+  const enb=Math.max(gz.t,l[0]?.t||0,1),kes=S.hepsi?l:l.slice(0,12);
+  const sat=[...kes];if(gz.t>1e7)sat.push(gz);sat.sort((a,b)=>b.t-a.t);
+  sirala($('#uyg'),sat,enb);
+  $('#uygBas').textContent=S.gun?`${guzel(S.gun)}: neye harcandı`:'Neye harcandı';
+  const h=$('#uygHepsi');h.hidden=l.length<=12;h.textContent=S.hepsi?'Yalnız ilk 12 programı göster':`${l.length} programın hepsini göster`;
+  $('#gizliNot').hidden=gz.t<=1e7;
+}
+$('#uygHepsi').onclick=()=>{S.hepsi=!S.hepsi;uygulamalar()};
+function aglar(){
+  const ar=aralik(),l=Object.keys(V.aglar).map(a=>({ad:a+(A.superbox.includes(a)?' (ortak internet)':''),...topla([a],ar,S.gun)})).filter(x=>x.t>1e6).sort((a,b)=>b.t-a.t);
+  sirala($('#aglar'),l,l[0]?.t||1);
+}
+function hepsi(zorla){
+  // Yazı yazılırken satırları yeniden kurma, imleç kaçar.
+  if(zorla||!$('#defter').contains(document.activeElement))defter();
+  paket();suzgec();gunler();uygulamalar();aglar()}
+
+/* ---------- veri ---------- */
+let ozetSon='';
+async function veri(){
+  let bekle=5000;
+  try{
+    const r=await(await fetch('/veri')).json();D=r.durum;
+    $('#kur').hidden=D.kurulu;$('#pano').hidden=!D.kurulu;
+    if(!D.kurulu){kurulumHazirla(r.ayar);$('#durum').textContent='';setTimeout(veri,kuruluyor?700:4000);return}
+    const o=JSON.stringify([r.depo.okundu,Object.entries(r.arkadaslar).map(([k,a])=>[k,a.ad,a.g]),r.ayar,D.aglar]);
+    AR=r.arkadaslar;if(!bekliyor)A=r.ayar;
+    if(o!==ozetSon&&!bekliyor){V=r.depo;hepsi(ozetSon==='');ozetSon=o}else paket();
+    $('#izinKutu').hidden=D.izin;if(D.platform==='mac'){$('#izinY').textContent='Arkadaşlarının kullanımını görebilmek için Sistem Ayarları > Gizlilik ve Güvenlik > Yerel Ağ bölümünde İnternet Göstergesi açık olmalı.';$('#izinDugme').textContent='Ayarları aç';$('#kaldirK').hidden=false}
+    const s=V.okundu?new Date(V.okundu).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
+    $('#durum').textContent=[r.okuyor?'Kayıtlar okunuyor…':s?`Son okuma ${s}.`:'','Arkadaşların adını, ortak ağdaki günlük toplamını ve paket bilgisini görür.',V.hatalar?.length?`${V.hatalar.length} kayıt okunamadı.`:''].filter(Boolean).join(' ');
+    bekle=r.okuyor?2000:15000;
+  }catch(e){console.warn(e);$('#durum').textContent=kuruluyor?'Kuruluyor…':'Gösterge kapandı. Masaüstündeki kısayoldan yeniden aç.';bekle=kuruluyor?500:5000}
+  setTimeout(veri,bekle);
+}
+let kuruluyor=false,kurHazir=false;
+function kurulumHazirla(a){
+  if(kurHazir)return;kurHazir=true;
+  $('#kurAd').value=a.ad;$('#kurBas').textContent=D.eskiVar?'Yeni sürümü kur':'Kurulum';$('#kurDugme').textContent=D.eskiVar?'Güncelle':'Kur';
+  if(D.platform==='mac'){$('#kurAgW').hidden=true;$('#kurAgM').hidden=$('#kurAgNot').hidden=false;$('#kurAcilisY').textContent='Mac açılınca arka planda başlasın';if(a.superbox[0])$('#kurAgAd').value=a.superbox[0];
+    $('#kurIzin').textContent='Kurduktan sonra Mac, yerel ağdaki cihazları bulmak için izin isteyebilir. İzin verirsen arkadaşlarının göstergesiyle konuşabilir. Mac eski kullanımı tutmadığı için sayım bugün başlar.'}
+  const l=[...new Set([...a.superbox,D.bagli,...D.aglar].filter(Boolean))];$('#kurAg').replaceChildren(...l.map(x=>el('option',{value:x},x)));$('#kurAcilis').checked=!D.eskiVar||D.acilis;
+}
+$('#kurDugme').onclick=async()=>{
+  kuruluyor=true;const b=$('#kurDugme');b.disabled=true;b.textContent=D.platform==='mac'?'Kuruluyor…':'Kuruluyor, Windows iznini onayla…';
+  try{const r=await fetch('/kur',{method:'POST',body:JSON.stringify({ad:$('#kurAd').value,ag:D.platform==='mac'?$('#kurAgAd').value:$('#kurAg').value,acilis:$('#kurAcilis').checked})});if(!r.ok){const m=await r.text();$('#kurAgNot').hidden=!m;if(m)$('#kurAgNot').textContent=m;throw 0}}
+  catch{b.disabled=false;b.textContent='Kurulamadı, yeniden dene';kuruluyor=false}
+};
+$('#kaldirD').onclick=async()=>{if(!confirm('İnternet Göstergesi ve biriken kullanım kaydı bu Mac\'ten silinsin mi?'))return;await fetch('/kaldir',{method:'POST'});document.body.textContent='İnternet Göstergesi kaldırıldı. Bu pencereyi kapatabilirsin.'};
+$('#izinDugme').onclick=async()=>{const b=$('#izinDugme');b.disabled=true;try{const r=await(await fetch('/izin',{method:'POST'})).json();$('#izinKutu').hidden=r.izin}finally{b.disabled=false}};
+let son;
+async function canli(){
+  try{const c=await(await fetch('/canli')).json();$('#cAg').textContent=c.ag||'Bağlı değil';
+    if(son&&son.ag===c.ag&&c.i>=son.i&&c.an>son.an){const d=(c.an-son.an)/1000;$('#cI').textContent=hiz((c.i-son.i)/d);$('#cO').textContent=hiz((c.o-son.o)/d)}son=c}catch{$('#cAg').textContent='Gösterge kapalı'}
+  setTimeout(canli,1500);
+}
+let bz;addEventListener('resize',()=>{clearTimeout(bz);bz=setTimeout(gunler,120)});
+veri();canli();
+</script>
+</body>
+</html>
