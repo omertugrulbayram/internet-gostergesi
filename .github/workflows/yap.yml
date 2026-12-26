@@ -24,7 +24,7 @@ jobs:
     needs: paketle
     strategy:
       fail-fast: false
-      matrix: { makine: [macos-15, macos-26, macos-15-intel] }
+      matrix: { makine: [macos-26, macos-15-intel] # Apple Silicon ve Intel }
     runs-on: ${{ matrix.makine }}
     timeout-minutes: 12
     steps:
@@ -41,5 +41,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: dagitim, path: dagitim }
-      - run: gh release create "$GITHUB_REF_NAME" dagitim/*.zip --title "İnternet Göstergesi ${GITHUB_REF_NAME#v}" --notes-file .github/yayin-notu.md
+      - run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" dagitim/*.zip --title "İnternet Göstergesi ${GITHUB_REF_NAME#v}" --notes-file .github/yayin-notu.md
         env: { GH_TOKEN: "${{ github.token }}" }
