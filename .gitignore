@@ -5,6 +5,5 @@ logo/
 mac/gomulu/
 mac/cikti/
 araclar/
-gorseller/log_*
-gorseller/ref_*
+gorseller/
 __pycache__/

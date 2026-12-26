@@ -29,6 +29,7 @@ type Paket struct {
 	Kisiler   []Kisi  `json:"kisiler"`
 	An        int64   `json:"an"`
 	Yazan     string  `json:"yazan"`
+	Sinirsiz  bool    `json:"sinirsiz"` // kotasız internet; 3.0 bu alanı tanımaz
 }
 type Ileti struct {
 	V  int              `json:"v"`

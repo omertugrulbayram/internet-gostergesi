@@ -3,27 +3,29 @@ Windows'ta çalışır. Gerekenler: Python, .NET SDK, Go. Mac imzalama aracını
 import hashlib, io, os, pathlib, shutil, struct, subprocess, urllib.request, zipfile
 
 KOK = pathlib.Path(__file__).resolve().parent
-SURUM, CIKTI, MAC, ORTAK = "3.0.0", KOK / "dagitim", KOK / "mac", KOK / "ortak"
+SURUM, CIKTI, MAC, ORTAK = "3.1.0", KOK / "dagitim", KOK / "mac", KOK / "ortak"
 OKU_WIN = """İNTERNET GÖSTERGESİ (Windows 10/11)
 
-1. InternetGostergesi-Kur.exe dosyasını aç.
+1. InternetGostergesi-Setup.exe dosyasını aç.
 2. Windows "bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır. (Uygulama imzasız olduğu için çıkar.)
-3. Adını yaz, yurdun Wi-Fi adını seç, Kur'a bas.
-4. Çıkan izin penceresinde Evet de. Arkadaşların göstergesini aynı Wi-Fi'da duymak için gerekir.
+3. Adını yaz, paylaştığınız Wi-Fi'ı seç, Kur'a bas.
+4. Çıkan izin penceresinde Evet de. Aynı Wi-Fi'daki öteki göstergeleri duymak için gerekir.
 
-Arkadaşların adını, ortak ağdaki günlük toplam GB'ını ve paket bilgisini görür. Program, site ve başka ağ bilgisi paylaşılmaz.
+Aynı Wi-Fi'daki göstergeler adını, ortak ağdaki günlük toplam GB'ını ve paket bilgisini görür.
+Program, site ve başka ağ bilgisi paylaşılmaz.
 Kaldırmak için: Ayarlar > Uygulamalar > İnternet Göstergesi.
 """
 OKU_MAC = """İNTERNET GÖSTERGESİ (macOS 13 ve üstü, Apple Silicon ve Intel)
 
-1. Zip'i aç, yurdun Wi-Fi'ına bağlıyken InternetGostergesi uygulamasına çift tıkla.
+1. Zip'i aç, paylaştığınız Wi-Fi'a bağlıyken InternetGostergesi uygulamasına çift tıkla.
 2. Mac "açılamadı" derse Bitti'ye bas. Sistem Ayarları > Gizlilik ve Güvenlik'te en alta in, Yine de Aç'a bas.
    (Uygulama Apple'a kayıtlı olmadığı için bir kez çıkar.)
 3. Açılan sayfada adını yaz, Kur'a bas.
-4. Mac yerel ağdaki cihazları bulmak için izin isterse İzin Ver de. Arkadaşların göstergesiyle konuşmak için gerekir.
+4. Mac yerel ağdaki cihazları bulmak için izin isterse İzin Ver de. Öteki göstergelerle konuşmak için gerekir.
 
 Mac eski kullanımı tutmadığı için sayım kurduğun gün başlar.
-Arkadaşların adını, ortak ağdaki günlük toplam GB'ını ve paket bilgisini görür. Program, site ve başka ağ bilgisi paylaşılmaz.
+Aynı Wi-Fi'daki göstergeler adını, ortak ağdaki günlük toplam GB'ını ve paket bilgisini görür.
+Program, site ve başka ağ bilgisi paylaşılmaz.
 Kaldırmak için: göstergenin en altındaki "Uygulamayı kaldır".
 """
 PLIST = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -71,7 +73,8 @@ def imzaci():
 def windows():
     calistir("dotnet", "build", "-c", "Release", "-v", "q", "-nologo", cwd=KOK / "windows")
     exe = (KOK / "windows/bin/Release/net48/InternetGostergesi.exe").read_bytes()
-    zipla(CIKTI / "InternetGostergesi-Windows.zip", [("InternetGostergesi-Kur.exe", exe, 0o644), ("OKU.txt", ("\ufeff" + OKU_WIN).replace("\n", "\r\n").encode("utf-8"), 0o644)])
+    (CIKTI / "InternetGostergesi-Setup.exe").write_bytes(exe)
+    zipla(CIKTI / "InternetGostergesi-Windows.zip", [("InternetGostergesi-Setup.exe", exe, 0o644), ("OKU.txt", ("\ufeff" + OKU_WIN).replace("\n", "\r\n").encode("utf-8"), 0o644)])
 
 def mac():
     g = MAC / "gomulu"; g.mkdir(exist_ok=True)
@@ -100,4 +103,4 @@ def mac():
 
 CIKTI.mkdir(exist_ok=True)
 windows(); mac()
-for f in sorted(CIKTI.glob("*.zip")): print(f.name, f"{f.stat().st_size / 1024:.0f} KB")
+for f in sorted(CIKTI.glob("InternetGostergesi-*")): print(f.name, f"{f.stat().st_size / 1024:.0f} KB")

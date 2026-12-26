@@ -1,10 +1,9 @@
-Aynı Wi-Fi'ı paylaşanlar için internet sayacı, artık Mac'te de. 🍎
+- 🪟 **Windows 10 ve 11:** `InternetGostergesi-Setup.exe`
+- 🍎 **macOS 13 ve üstü:** `InternetGostergesi-Mac.zip`
 
-- 🪟 **Windows 10/11:** `InternetGostergesi-Windows.zip`
-- 🍎 **macOS 13 ve üstü (Apple Silicon ve Intel):** `InternetGostergesi-Mac.zip`
+**3.1.0 ile gelenler**
+- **Kotasız internet:** Paketin sınırsızsa yalnız kimin ne kadar kullandığı görünür.
+- Kota, aylık GB ve yenilenme günü ilk kurulumda sorulur.
+- Windows sürümü zip açmadan, tek dosyayla kurulur.
 
-**Yenilikler**
-- Mac sürümü geldi, Windows'takilerle aynı ekranda buluşuyor.
-- Yeni logo.
-
-Uygulama imzasız olduğu için ilk açılışta Windows ve Mac uyarı gösterir. Ne yapacağın zip'in içindeki `OKU.txt`'de ve [README](../../#readme)'de yazıyor.
+İlk açılışta Windows ve Mac uyarı gösterir, çünkü uygulamanın Microsoft ve Apple'a ücretli kaydı yok. Ne yapacağın [kurulum adımlarında](https://github.com/omertugrulbayram/internet-gostergesi#kurulum) yazıyor. Eski sürümün üstüne kurabilirsin, kaydın kalır.

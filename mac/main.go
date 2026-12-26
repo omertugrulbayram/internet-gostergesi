@@ -30,7 +30,7 @@ var panel []byte
 var simge []byte
 
 const (
-	surum  = "3.0"
+	surum  = "3.1"
 	etiket = "com.internetgostergesi.arka"
 	paket  = "com.internetgostergesi.app"
 	uygAdi = "İnternet Göstergesi.app"
@@ -113,7 +113,7 @@ func yeniUyg(klasor string) *Uyg {
 	return u
 }
 func (u *Uyg) yukle() {
-	u.ayar.Ortak = Paket{Paket: 1000, Yenilenme: 10}
+	u.ayar.Ortak = Paket{Paket: 1000, Yenilenme: 1}
 	oku(u.yol("ayar.json"), &u.ayar)
 	oku(u.yol("veri.json"), &u.depo)
 	oku(u.yol("arkadaslar.json"), &u.arkadaslar)
@@ -342,12 +342,13 @@ func (u *Uyg) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var k struct {
 			Ad, Ag string
 			Acilis bool
+			Paket  *Paket
 		}
 		if u.kurulu || json.Unmarshal(govde, &k) != nil {
 			w.WriteHeader(409)
 			return
 		}
-		if err := u.kur(k.Ad, k.Ag, k.Acilis); err != nil {
+		if err := u.kur(k.Ad, k.Ag, k.Acilis, k.Paket); err != nil {
 			u.gunluk("kurulum: " + err.Error())
 			w.WriteHeader(500)
 			io.WriteString(w, err.Error())
@@ -430,7 +431,7 @@ func ayni(a, b string) bool {
 	return e1 == nil && e2 == nil && os.SameFile(x, y)
 }
 
-func (u *Uyg) kur(ad, ag string, acilis bool) error {
+func (u *Uyg) kur(ad, ag string, acilis bool, p *Paket) error {
 	ben, err := os.Executable()
 	if err != nil {
 		return err
@@ -441,7 +442,7 @@ func (u *Uyg) kur(ad, ag string, acilis bool) error {
 	}
 	a := bagliAg()
 	if a == nil || a.Kimlik == "" {
-		return fmt.Errorf("Yurdun Wi-Fi'ına bağlı değilsin ya da modem tanınamadı")
+		return fmt.Errorf("Wi-Fi'a bağlı değilsin ya da modem tanınamadı")
 	}
 	// Yanına kopyala, sonra yer değiştir: yarım kalan kopya çalışan sürümü bozmasın.
 	hedef, yeni := kuruluUyg(), kuruluUyg()+".yeni"
@@ -460,13 +461,25 @@ func (u *Uyg) kur(ad, ag string, acilis bool) error {
 		u.ayar.Ad = ad
 	}
 	if ag = kisalt(ag, 32); ag == "" {
-		ag = "Yurt interneti"
+		ag = "Ev interneti"
 	}
 	u.ayar.Modemler[a.Kimlik] = ag
 	u.ayar.Superbox = []string{ag}
+	u.ilkPaket(p)
 	kaydet(u.yol("ayar.json"), u.ayar)
 	u.kilit.Unlock()
 	return ajanYaz(acilis)
+}
+
+// Kurulumda yazılan paket. an=1: arkadaşların daha önce yazdığı paket varsa onlarınki geçerli kalsın.
+func (u *Uyg) ilkPaket(p *Paket) {
+	if p == nil || u.ayar.Ortak.An != 0 {
+		return
+	}
+	if p.Kisiler = []Kisi{}; paketGecerli(p) {
+		p.An, p.Yazan = 1, u.ayar.ID
+		u.ayar.Ortak = *p
+	}
 }
 
 func agacKopyala(kaynak, hedef string) error {

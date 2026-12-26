@@ -1,6 +1,6 @@
-name: Derle ve gerçek Mac'te dene
+name: Testler
 on:
-  push: { branches: [main], tags: ["v*"], paths-ignore: ["**.md", "gorseller/**"] }
+  push: { branches: [main], tags: ["v*"], paths-ignore: ["**.md", "docs/**", "vitrin/**", ".github/ISSUE_TEMPLATE/**"] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -19,7 +19,17 @@ jobs:
         run: go test ./...
         working-directory: mac
       - uses: actions/upload-artifact@v4
-        with: { name: dagitim, path: "dagitim/*.zip", if-no-files-found: error }
+        with: { name: dagitim, path: "dagitim/InternetGostergesi-*", if-no-files-found: error }
+  windows:
+    needs: paketle
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dagitim, path: dagitim }
+      - run: ./windows/deneme/gercek-windows.ps1 dagitim/InternetGostergesi-Setup.exe
+        shell: pwsh
   mac:
     needs: paketle
     strategy:
@@ -34,12 +44,12 @@ jobs:
       - run: bash mac/deneme/gercek-mac.sh dagitim/InternetGostergesi-Mac.zip
   yayinla:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: mac
+    needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: dagitim, path: dagitim }
-      - run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" dagitim/*.zip --title "İnternet Göstergesi ${GITHUB_REF_NAME#v}" --notes-file .github/yayin-notu.md
+      - run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" dagitim/InternetGostergesi-* --title "İnternet Göstergesi ${GITHUB_REF_NAME#v}" --notes-file .github/yayin-notu.md
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -17,7 +17,8 @@ namespace InternetGostergesi
         public double paket { get; set; } = 1000;
         public double kalan { get; set; }
         public string kalanGun { get; set; } = "";     // kalan'ın yazıldığı gün; boşsa hiç yazılmadı
-        public int yenilenme { get; set; } = 10;       // ayın kaçında
+        public int yenilenme { get; set; } = 1;        // ayın kaçında
+        public bool sinirsiz { get; set; }             // kotasız internet; 3.0 bu alanı tanımaz, paket'i kullanır
         public List<Kisi> kisiler { get; set; } = new List<Kisi>();
         public long an { get; set; }
         public string yazan { get; set; } = "";

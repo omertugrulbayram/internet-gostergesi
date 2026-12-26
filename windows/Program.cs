@@ -193,6 +193,7 @@ namespace InternetGostergesi
                     if (Kurulu) { Kapat(c, 409); return; }
                     var k = Json.Oku<Dictionary<string, object>>(Govde(q));
                     Kur(Yayin.Kisalt(k["ad"] as string, 24), k["ag"] as string, Equals(k["acilis"], true), !k.ContainsKey("izin") || Equals(k["izin"], true));
+                    if (k.ContainsKey("paket")) IlkPaket(Json.Oku<Paket>(Json.Yaz(k["paket"])));
                     await Yaz(c, new { });
                     Process.Start(KuruluExe, "--devral"); Environment.Exit(0); break;
                 case "POST /cik": await Yaz(c, new { }); Environment.Exit(0); break;
@@ -215,7 +216,7 @@ namespace InternetGostergesi
 
         static object Durum() => new
         {
-            kurulu = Kurulu, eskiVar = File.Exists(KuruluExe), izin, evde = Evde(), bagli = BagliAg(), surum = "3.0", platform = "windows",
+            kurulu = Kurulu, eskiVar = File.Exists(KuruluExe), izin, evde = Evde(), bagli = BagliAg(), surum = "3.1", platform = "windows",
             aglar = Baglanti.GetConnectionProfiles().Where(p => p.IsWlanConnectionProfile || p.NetworkAdapter?.IanaInterfaceType == 6).Select(p => p.ProfileName).Distinct().ToList(),
             acilis = AcilisVar()
         };
@@ -258,11 +259,22 @@ namespace InternetGostergesi
             Kisayol(Masaustu); Kisayol(BaslatMenusu); AcilisYaz(acilis);
             using (var r = Registry.CurrentUser.CreateSubKey(KALDIR))
             {
-                r.SetValue("DisplayName", AD); r.SetValue("DisplayIcon", KuruluExe); r.SetValue("DisplayVersion", "3.0.0"); r.SetValue("Publisher", AD);
+                r.SetValue("DisplayName", AD); r.SetValue("DisplayIcon", KuruluExe); r.SetValue("DisplayVersion", "3.1.0"); r.SetValue("Publisher", AD);
                 r.SetValue("InstallLocation", KurulumKlasoru); r.SetValue("UninstallString", "\"" + KuruluExe + "\" --kaldir");
                 r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", (int)(new FileInfo(Ben).Length / 1024));
             }
             if (izinSor) IzinIste();
+        }
+
+        // Kurulumda yazılan paket. an = 1: arkadaşların daha önce yazdığı paket varsa onlarınki geçerli kalsın.
+        static void IlkPaket(Paket p)
+        {
+            lock (ayar)
+            {
+                if (p == null || ayar.ortak.an != 0) return;
+                p.kisiler = new List<Kisi>(); if (!Yayin.PaketGecerli(p)) return;
+                p.an = 1; p.yazan = ayar.id; ayar.ortak = p; Json.Kaydet(ayar, Yol("ayar.json"));
+            }
         }
 
         static void Kisayol(string yol)

@@ -53,12 +53,12 @@ func TestVPNAcikkenFizikselKart(t *testing.T) {
 func TestAdim(t *testing.T) {
 	progAralik = 0
 	defer func() { progAralik = 55 * time.Second }()
-	ev := func(string) string { return "Yurt" }
+	ev := func(string) string { return "Ev" }
 	m := Olcer{adlar: map[string]string{}}
 	bekle := func(ne string, i, o uint64) map[string]Prog {
 		t.Helper()
 		ag, gi, g, p := m.adim(ev)
-		if ag != "Yurt" || gi != i || g != o {
+		if ag != "Ev" || gi != i || g != o {
 			t.Fatalf("%s: %s %d %d, beklenen %d %d", ne, ag, gi, g, i, o)
 		}
 		return p
