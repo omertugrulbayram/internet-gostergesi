@@ -81,6 +81,13 @@ func acilis() string {
 	return ""
 }
 
+// Saat eşitlenince macOS açılış zamanını birkaç saniye oynatabiliyor; bu yeniden açılış sayılmamalı.
+func ayniAcilis(a, b string) bool {
+	x, e1 := strconv.ParseInt(a, 10, 64)
+	y, e2 := strconv.ParseInt(b, 10, 64)
+	return e1 == nil && e2 == nil && x-y <= 15 && y-x <= 15
+}
+
 // Sayaç bazı macOS sürümlerinde 4 GB'ta başa dönüyor.
 func fark(once, simdi uint64) uint64 {
 	const tur = 1 << 32
@@ -122,7 +129,6 @@ func programlar() map[string]Prog {
 	return r
 }
 
-// "/Applications/Google Chrome.app/…/Google Chrome Helper.app/…" -> "Google Chrome"
 // ps, dil ayarı yoksa "İ" yerine "M-DM-0" yazar (vis biçimi). Geri çevirir; sonuç düzgün metin değilse dokunmaz.
 func visCoz(s string) string {
 	var b []byte
@@ -142,6 +148,7 @@ func visCoz(s string) string {
 	return string(b)
 }
 
+// "/Applications/Google Chrome.app/…/Google Chrome Helper.app/…" -> "Google Chrome"
 func programAdi(anahtar string) string {
 	n := strings.LastIndex(anahtar, ".")
 	yol := visCoz(strings.TrimSpace(komut("/bin/ps", "-p", anahtar[n+1:], "-o", "comm=")))
@@ -181,7 +188,7 @@ func (m *Olcer) adim(etiket func(string) string) (ag string, i, o uint64, uyg ma
 		return
 	}
 	bt := acilis()
-	if m.son.Kart == a.Kart && m.son.Acilis == bt && m.son.Ag == ag {
+	if m.son.Kart == a.Kart && ayniAcilis(m.son.Acilis, bt) && m.son.Ag == ag {
 		i, o = fark(m.son.I, si), fark(m.son.O, so)
 	}
 	m.son = Durak{a.Kart, ag, bt, si, so, time.Now().UnixMilli()}

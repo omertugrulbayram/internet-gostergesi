@@ -29,10 +29,19 @@ dene "kurulu kopyanın imzası geçerli" codesign --verify --deep --strict "$UYG
 [ "$(al "d['durum']['acilis']")" = True ] && tamam "açılışta başlayacak" || olmadi "açılış ayarı"
 
 echo "Ölçüm"
-sleep 22; ONCE=$(al "sum(g['i'] for a in d['depo']['aglar'].values() for g in a.values())")
-curl -s -m 60 -o /dev/null 'https://speed.cloudflare.com/__down?bytes=60000000'; sleep 24
-SONRA=$(al "sum(g['i'] for a in d['depo']['aglar'].values() for g in a.values())"); ARTIS=$(( (SONRA-ONCE)/1000000 ))
-[ $ARTIS -ge 55 ] && [ $ARTIS -le 120 ] && tamam "60 MB indirildi, gösterge $ARTIS MB saydı" || { olmadi "60 MB indirildi, gösterge $ARTIS MB saydı"; netstat -ibn -I en0 | head -3 | sed -E 's/([0-9a-f]{2}:){3}/xx:xx:xx:/'; }
+olcu(){ al "sum(g['i'] for a in d['depo']['aglar'].values() for g in a.values())"; }
+ham(){ echo "$(netstat -ibn -I en0 | awk '$3 ~ /^<Link#/ {print $(NF-4)}') bayt, açılış $(sysctl -n kern.boottime | sed -E 's/.*sec = ([0-9]+),.*/\1/')"; }
+sleep 22; ONCE=$(olcu); HAM1=$(ham); INEN=0
+for U in 'https://speed.cloudflare.com/__down?bytes=60000000' https://dl.google.com/go/go1.24.0.darwin-arm64.tar.gz; do
+  read -r KOD BOY <<< "$(curl -sL -m 90 -o /dev/null -w '%{http_code} %{size_download}' "$U")"; echo "  ℹ️ indirme: $KOD, $BOY bayt"; INEN=$((INEN+BOY))
+  [ $INEN -ge 50000000 ] && break
+done
+INEN=$((INEN/1000000)); BAS=$SECONDS; ARTIS=0
+while [ $((SECONDS-BAS)) -lt 90 ]; do SONRA=$(olcu); ARTIS=$(( (SONRA-ONCE)/1000000 )); [ $ARTIS -ge $INEN ] && break; sleep 2; done
+echo "  ℹ️ kart: önce $HAM1 | sonra $(ham)"
+if [ $INEN -lt 50 ]; then olmadi "deneme dosyası indirilemedi, ölçüm sınanamadı"
+elif [ $ARTIS -ge $INEN ] && [ $ARTIS -le $((INEN+60)) ]; then tamam "$INEN MB indirildi, gösterge $((SECONDS-BAS)) sn içinde $ARTIS MB saydı"
+else olmadi "$INEN MB indirildi, gösterge $ARTIS MB saydı"; python3 -c "import json; print('    ', json.load(open('$VERI/veri.json'))['son'])"; fi
 [ "$(al "d['durum']['bagli']")" = "Yurt interneti" ] && tamam "ağ modemden tanındı" || olmadi "ağ tanınmadı: $(al "d['durum']['bagli']")"
 sleep 45; PROG=$(al "', '.join(sorted({u['id'] for a in d['depo']['aglar'].values() for g in a.values() for u in g['uyg']}))"); echo "  ℹ️ programlar: ${PROG:-yok}"
 case "$PROG" in *M-*) olmadi "program adında bozuk harf var";; *"İnternet Göstergesi"*) tamam "Türkçe program adı düzgün";; "") olmadi "hiç program görülmedi";; esac

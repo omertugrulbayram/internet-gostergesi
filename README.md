@@ -141,6 +141,6 @@ python paketle.py
 
 - **Windows** sayıları işletim sisteminin ağ kullanım kaydından gelir. **Mac**'te ağ kartının sayacı 20 saniyede bir okunur, ağ modeminden tanınır.
 - Ekran `localhost:47817`'de açılır, dışarıdan erişilemez. Göstergeler birbirini UDP `47818` yayınıyla bulur.
-- Koddaki her değişiklikte GitHub, Mac sürümünü gerçek Mac'lere kurar, 60 MB indirip sayacın bunu gördüğüne bakar, sonra kaldırır. Adımlar: [`mac/deneme/gercek-mac.sh`](mac/deneme/gercek-mac.sh)
+- Koddaki her değişiklikte GitHub, Mac sürümünü gerçek Mac'lere kurar, büyük bir dosya indirip sayacın bunu gördüğüne bakar, sonra kaldırır. Adımlar: [`mac/deneme/gercek-mac.sh`](mac/deneme/gercek-mac.sh)
 
 <p align="center"><br>🟦🟦🟧🟧🟧🟩🟩⬜⬜⬜<br><sub>Adil bölüşülen internet daha hızlı gelir. (Bilimsel değil.)</sub></p>

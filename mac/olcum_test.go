@@ -74,6 +74,8 @@ func TestAdim(t *testing.T) {
 	if p = bekle("program toplamı ağı aşamaz", 500000, 10000); p["Google Chrome"].I != 500000 {
 		t.Fatalf("tavan: %+v", p)
 	}
+	sahte("9600000", "161000", "8", "")
+	bekle("saat düzeltmesi yeniden açılış sayılmaz", 100000, 1000)
 	sahte("1000", "1000", "99", "")
 	bekle("yeniden açılışta sayaç sıfırlanır", 0, 0)
 	sahte("4294000000", "2000", "99", "")
