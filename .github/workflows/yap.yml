@@ -24,7 +24,7 @@ jobs:
     needs: paketle
     strategy:
       fail-fast: false
-      matrix: { makine: [macos-26, macos-15-intel] # Apple Silicon ve Intel }
+      matrix: { makine: [macos-26, macos-15-intel] } # Apple Silicon ve Intel
     runs-on: ${{ matrix.makine }}
     timeout-minutes: 12
     steps:
