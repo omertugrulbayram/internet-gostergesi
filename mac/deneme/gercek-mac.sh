@@ -50,7 +50,8 @@ echo "  ℹ️ yerel ağ izni: $(al "d['durum']['izin']")"
 
 echo "Güncelleme"
 # Sahte sürüm sunucusu: uygulama güncellemeyi GitHub yerine buradan alır.
-Y=$(mktemp -d); python3 -m http.server 8099 --bind 127.0.0.1 --directory "$Y" >/dev/null 2>&1 & SUNUCU=$!
+Y=$(mktemp -d); python3 -m http.server 8099 --bind 127.0.0.1 --directory "$Y" >/dev/null 2>&1 & SUNUCU=$!; disown; BAS=$SECONDS
+bekle "curl -sf -m 2 http://127.0.0.1:8099/" && echo "  ℹ️ sahte sunucu $((SECONDS-BAS)) sn'de açıldı" || olmadi "sahte sunucu açılmadı"
 PL="$HOME/Library/LaunchAgents/com.internetgostergesi.arka.plist"
 /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" -c "Add :EnvironmentVariables:INTERNETGOSTERGESI_GUNCEL string http://127.0.0.1:8099/son.json" "$PL"
 launchctl bootout "$AJAN"; bekle "launchctl bootstrap gui/$(id -u) '$PL'"; launchctl kickstart "$AJAN"; bekle "[ \"\$(al \"d['durum']['kurulu']\")\" = True ]"
@@ -58,7 +59,7 @@ yayin(){ cp "$1" "$Y/y.zip"; echo "{\"tag_name\":\"v99.0.0\",\"assets\":[{\"name
 iste(){ curl -s -m 60 -H "$KOKEN" -d '' "$ADRES/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['$2'])"; }
 dosya(){ stat -f %i "$UYG/Contents/MacOS/InternetGostergesi"; }
 ONCEKI=$(dosya); yayin "$ZIP" 0000000000000000000000000000000000000000000000000000000000000000
-[ "$(iste guncel yeni)" = 99.0.0 ] && tamam "yeni sürümü gördü" || olmadi "yeni sürümü görmedi"
+C=$(curl -s -m 30 -H "$KOKEN" -d '' "$ADRES/guncel"); case "$C" in *'"yeni":"99.0.0"'*) tamam "yeni sürümü gördü";; *) olmadi "yeni sürümü görmedi: $C"; tail -5 "$VERI/hata.log";; esac
 C=$(iste guncelle hata); case "$C" in *"dosya bozuk"*) [ "$(dosya)" = "$ONCEKI" ] && tamam "özeti tutmayan dosyayı kurmadı" || olmadi "dosya değişmiş";; *) olmadi "bozuk dosya: $C";; esac
 B=$(mktemp -d); ditto -x -k "$ZIP" "$B"; echo x >> "$B/InternetGostergesi.app/Contents/Resources/simge.icns"; (cd "$B" && zip -qry b.zip InternetGostergesi.app); yayin "$B/b.zip"
 C=$(iste guncelle hata); case "$C" in *imza*) [ "$(dosya)" = "$ONCEKI" ] && tamam "imzası bozuk sürümü kurmadı" || olmadi "dosya değişmiş";; *) olmadi "imzası bozuk: $C";; esac
