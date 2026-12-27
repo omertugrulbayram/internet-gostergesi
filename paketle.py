@@ -3,7 +3,7 @@ Windows'ta çalışır. Gerekenler: Python, .NET SDK, Go. Mac imzalama aracını
 import hashlib, io, os, pathlib, shutil, struct, subprocess, urllib.request, zipfile
 
 KOK = pathlib.Path(__file__).resolve().parent
-SURUM, CIKTI, MAC, ORTAK = "3.1.0", KOK / "dagitim", KOK / "mac", KOK / "ortak"
+SURUM, CIKTI, MAC, ORTAK = "3.2.0", KOK / "dagitim", KOK / "mac", KOK / "ortak"
 OKU_WIN = """İNTERNET GÖSTERGESİ (Windows 10/11)
 
 1. InternetGostergesi-Setup.exe dosyasını aç.
@@ -101,6 +101,8 @@ def mac():
         (str(f.relative_to(app.parent)).replace("\\", "/"), f.read_bytes(), 0o755 if f == exe else 0o644) for f in sorted(app.rglob("*")) if f.is_file()
     ] + [("OKU.txt", OKU_MAC.encode("utf-8"), 0o644)])
 
+for f, ne in (("windows/Guncel.cs", f'SURUM = "{SURUM}"'), ("windows/InternetGostergesi.csproj", f"<Version>{SURUM}<"), ("windows/app.manifest", f'version="{SURUM}.0"'), ("mac/guncel.go", f'surum    = "{SURUM}"')):
+    if ne not in (KOK / f).read_text(encoding="utf-8"): raise SystemExit(f"{f} içindeki sürüm {SURUM} değil")
 CIKTI.mkdir(exist_ok=True)
 windows(); mac()
 for f in sorted(CIKTI.glob("InternetGostergesi-*")): print(f.name, f"{f.stat().st_size / 1024:.0f} KB")

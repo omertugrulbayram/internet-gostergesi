@@ -50,7 +50,7 @@
 
 İnternet Göstergesi ("internet gauge") shows who used how many gigabytes on a shared Wi-Fi. Install it on each Windows
 or Mac computer; the apps find each other on the local network and add up on one screen, by day, by network and by
-program. It works with capped and unlimited plans. No account, no server, nothing is sent to the internet. The
+program. It works with capped and unlimited plans. No account, no server, and your usage never leaves your local network. The
 interface is in Turkish for now. Free and open source under the MIT license.
 
 </details>
@@ -92,6 +92,7 @@ Uygulamayı kuran arttıkça yeşil küçülür:
 | 📅 **Kendi dönemin** | Ayın kaçında yenileniyorsa sayım o gün başlar |
 | 🎯 **Günlük sınır** | Kalanın yenilenmeye yetmesi için günde kaç GB harcayabileceğiniz |
 | 🔍 **Neye gitti** | Gün gün, ağ ağ ve program program döküm |
+| ⬆️ **Tek tuşla güncelleme** | Yeni sürüm çıkınca ekranda belirir, kaydın kalır |
 | ✍️ **Elle ekleme** | Televizyon ya da telefon gibi uygulama kurulamayanları kendin yazarsın |
 
 ## Kurulum
@@ -125,7 +126,8 @@ Mac eski kullanımı ağ ağ saklamadığı için sayım kurduğun gün başlar.
 | Ortak ağdaki günlük toplam GB | Bağlandığın öteki ağlar |
 | Paket, kalan, yenilenme günü ve elle eklenen kişiler | Uygulamanın tuttuğu ayrıntılı kayıt |
 
-- Hesap, sunucu, reklam ve takip yok. İnternete hiçbir şey göndermez.
+- Hesap, sunucu, reklam ve takip yok. Kullanım bilgin internete gönderilmez.
+- İnternetle tek işi güncelleme: günde bir kez GitHub'a yeni sürüm var mı diye bakar.
 - Hangi siteye girdiğini görmez.
 - Yalnız ortak ağa bağlıyken konuşur. Başka bir Wi-Fi'da susar.
 - Yerel iletiler şifresizdir: aynı Wi-Fi'daki biri okuyabilir ya da sahte bir ad ve sayı yollayabilir. Güvendiğin insanlarla paylaştığın ağ için düşünüldü.
@@ -161,7 +163,7 @@ Tutmayabilir, sayma biçimleri farklı olabilir. Kalan GB'ı arada bir operatör
 <details>
 <summary><b>Nasıl güncellerim?</b></summary>
 <br>
-Yeni sürümü indirip aç, "Güncelle"ye bas. Kaydın ve ayarların kalır.
+Yeni sürüm çıkınca göstergenin üstünde "Güncelle" düğmesi belirir, basman yeter. 3.1.0 ya da daha eskisindeysen bir kez yeni sürümü buradan indirip aç ve "Güncelle"ye bas. Kaydın ve ayarların kalır.
 </details>
 
 <details>

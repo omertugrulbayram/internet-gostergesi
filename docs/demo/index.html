@@ -119,12 +119,13 @@ details{margin-top:12px} summary{cursor:pointer;color:var(--ink2);font-size:13.5
       <label><span id="kurGunY">Paketin yenilendiği gün</span><select id="kurGun"></select></label></div>
     </div>
     <label class="kutucuk"><input type="checkbox" id="kurAcilis" checked><span id="kurAcilisY">Windows açılınca arka planda başlasın</span></label>
-    <p class="not">Aynı Wi-Fi'daki arkadaşların adını, bu ağdaki günlük toplam GB'ını ve paket bilgisini görür. Hangi programı, siteyi ya da başka ağı kullandığını göremez. Bilgiler internete gönderilmez.</p>
+    <p class="not">Aynı Wi-Fi'daki arkadaşların adını, bu ağdaki günlük toplam GB'ını ve paket bilgisini görür. Hangi programı, siteyi ya da başka ağı kullandığını göremez. Bilgiler internete gönderilmez. Uygulama yalnız günde bir kez GitHub'da yeni sürüm var mı diye bakar.</p>
     <p class="not" id="kurIzin">Kur'a basınca Windows bir kez izin ister. Bu izin, arkadaşlarının göstergesini aynı Wi-Fi içinde duyabilmek içindir.</p>
     <button class="ana" id="kurDugme">Kur</button>
   </section>
 
   <div id="pano" hidden>
+  <section class="uyari" id="yeniKutu" hidden><p id="yeniY"></p><button class="ana" id="yeniDugme">Güncelle</button></section>
   <section class="uyari" id="izinKutu" hidden>
     <p id="izinY">Arkadaşlarının kullanımını görebilmek için Windows'tan bir kez izin gerekiyor.</p><button class="ana" id="izinDugme">İzin ver</button>
   </section>
@@ -169,6 +170,7 @@ details{margin-top:12px} summary{cursor:pointer;color:var(--ink2);font-size:13.5
   </div>
   </div>
   <p class="not" id="durum"></p>
+  <p class="not" id="surumK" hidden><span id="surumY"></span> <button class="kucuk" id="surumD">Güncellemeleri denetle</button></p>
   <p id="kaldirK" hidden><button class="kucuk" id="kaldirD">Uygulamayı kaldır</button></p>
 </main>
 <div id="ipucu" role="status"></div>
@@ -188,7 +190,7 @@ let ayar={id:'a',ad:'Ada',superbox:['Ev interneti'],ortak:{paket:1000,kalan:310,
 let i=5e9,o=4e8;const cevap=x=>({ok:true,json:async()=>JSON.parse(JSON.stringify(x)),text:async()=>''});
 window.fetch=async(u,s)=>{
   if(u==='/canli'){i+=Math.round(2e6+Math.random()*6e6);o+=Math.round(2e5+Math.random()*5e5);return cevap({ag:'Ev interneti',i,o,an:Date.now()})}
-  if(u==='/veri'){depo.okundu=new Date().toISOString();for(const k in arkadaslar)arkadaslar[k].son=Date.now()-3e4;return cevap({okuyor:false,depo,arkadaslar,ayar,durum:{platform:'windows',kurulu:true,eskiVar:true,izin:true,evde:true,bagli:'Ev interneti',surum:'deneme',aglar:['Ev interneti'],acilis:true}})}
+  if(u==='/veri'){depo.okundu=new Date().toISOString();for(const k in arkadaslar)arkadaslar[k].son=Date.now()-3e4;return cevap({okuyor:false,depo,arkadaslar,ayar,durum:{platform:'windows',kurulu:true,eskiVar:true,izin:true,evde:true,bagli:'Ev interneti',surum:'3.2.0',yeni:'',basladi:1,aglar:['Ev interneti'],acilis:true}})}
   if(u==='/ayar')ayar=JSON.parse(s.body);if(u==='/unut')delete arkadaslar[s.body];return cevap({})};
 })();
 </script>
@@ -367,6 +369,7 @@ async function veri(){
     const r=await(await fetch('/veri')).json();D=r.durum;
     $('#kur').hidden=D.kurulu;$('#pano').hidden=!D.kurulu;
     if(!D.kurulu){kurulumHazirla(r.ayar);$('#durum').textContent='';setTimeout(veri,kuruluyor?700:4000);return}
+    yenilik();
     const o=JSON.stringify([r.depo.okundu,Object.entries(r.arkadaslar).map(([k,a])=>[k,a.ad,a.g]),r.ayar,D.aglar]);
     AR=r.arkadaslar;if(!bekliyor)A=r.ayar;
     if(o!==ozetSon&&!bekliyor){V=r.depo;hepsi(ozetSon==='');ozetSon=o}else paket();
@@ -374,9 +377,27 @@ async function veri(){
     const s=V.okundu?new Date(V.okundu).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
     $('#durum').textContent=[r.okuyor?'Kayıtlar okunuyor…':s?`Son okuma ${s}.`:'','Arkadaşların adını, ortak ağdaki günlük toplamını ve paket bilgisini görür.',V.hatalar?.length?`${V.hatalar.length} kayıt okunamadı.`:''].filter(Boolean).join(' ');
     bekle=r.okuyor?2000:15000;
-  }catch(e){console.warn(e);$('#durum').textContent=kuruluyor?'Kuruluyor…':'Gösterge kapandı. Masaüstündeki kısayoldan yeniden aç.';bekle=kuruluyor?500:5000}
+  }catch(e){console.warn(e);$('#durum').textContent=kuruluyor?'Kuruluyor…':guncelleniyor?'Güncelleniyor…':'Gösterge kapandı. Masaüstündeki kısayoldan yeniden aç.';bekle=kuruluyor||guncelleniyor?500:5000}
   setTimeout(veri,bekle);
 }
+/* ---------- güncelleme ---------- */
+const SURUMLER='https://github.com/omertugrulbayram/internet-gostergesi/releases/latest';let guncelleniyor=false,basladi=0;
+function yenilik(){
+  if(basladi&&basladi!==D.basladi&&guncelleniyor){location.reload();return}basladi=D.basladi; // yeni sürüm açıldı, ekranı da yenilensin
+  $('#surumK').hidden=false;$('#surumY').textContent=`Sürüm ${D.surum}.`;
+  if(!guncelleniyor&&!$('#yeniKutu').dataset.hata){$('#yeniKutu').hidden=!D.yeni;if(D.yeni)$('#yeniY').replaceChildren(`Yeni sürüm çıktı: ${D.yeni}. `,el('a',{href:SURUMLER,target:'_blank'},'Neler değişti?'))}
+}
+$('#yeniDugme').onclick=async()=>{
+  const b=$('#yeniDugme');delete $('#yeniKutu').dataset.hata;b.disabled=true;guncelleniyor=true;$('#yeniY').textContent='Güncelleniyor. Birkaç saniye sürer, kaydın durur.';let hata;
+  try{hata=(await(await fetch('/guncelle',{method:'POST'})).json()).hata}catch{hata='Göstergeye ulaşılamadı.'}
+  if(!hata)return;
+  guncelleniyor=false;b.disabled=false;b.textContent='Yeniden dene';$('#yeniKutu').dataset.hata=1;$('#yeniY').replaceChildren(hata+' ',el('a',{href:SURUMLER,target:'_blank'},'Kendin de indirebilirsin.'));
+};
+$('#surumD').onclick=async()=>{
+  const b=$('#surumD');b.disabled=true;b.textContent='Bakılıyor…';let y='GitHub\'a ulaşılamadı';
+  try{const r=await(await fetch('/guncel',{method:'POST'})).json();if(!r.hata){D.yeni=r.yeni;yenilik();y=r.yeni?`${r.yeni} çıkmış, yukarıdan güncelle`:'Son sürümdesin'}}catch{}
+  b.textContent=y;setTimeout(()=>{b.disabled=false;b.textContent='Güncellemeleri denetle'},4000);
+};
 let kuruluyor=false,kurHazir=false;
 function kurulumHazirla(a){
   if(kurHazir)return;kurHazir=true;

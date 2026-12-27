@@ -30,7 +30,6 @@ var panel []byte
 var simge []byte
 
 const (
-	surum  = "3.1"
 	etiket = "com.internetgostergesi.arka"
 	paket  = "com.internetgostergesi.app"
 	uygAdi = "İnternet Göstergesi.app"
@@ -83,6 +82,9 @@ type Uyg struct {
 	olcer                   Olcer
 	sonIstek                time.Time
 	aralik                  time.Duration
+	yeni                    string    // GitHub'daki daha yeni sürüm
+	denetim                 time.Time // bir sonraki sürüm denetimi
+	guncelKilit             sync.Mutex
 }
 
 func (u *Uyg) yol(ad string) string { return filepath.Join(u.klasor, ad) }
@@ -311,7 +313,7 @@ func (u *Uyg) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		sort.Strings(adlar)
 		b, _ := json.Marshal(map[string]any{"okuyor": false, "depo": u.depo, "arkadaslar": u.arkadaslar, "ayar": u.ayar, "durum": map[string]any{
-			"platform": "mac", "kurulu": u.kurulu, "eskiVar": varMi(kuruluExe()), "izin": u.izin, "bagli": u.bagli, "surum": surum, "aglar": adlar, "acilis": acilisVar(), "bas": u.depo.Bas}})
+			"platform": "mac", "kurulu": u.kurulu, "eskiVar": varMi(kuruluExe()), "izin": u.izin, "bagli": u.bagli, "surum": surum, "yeni": u.yeni, "basladi": basladi, "aglar": adlar, "acilis": acilisVar(), "bas": u.depo.Bas}})
 		u.kilit.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(b)
@@ -338,6 +340,23 @@ func (u *Uyg) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		komut("/usr/bin/open", "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")
 		u.soyle()
 		u.yaz(w, map[string]any{"izin": false})
+	case "POST /guncel":
+		hata := ""
+		if err := u.denetle(); err != nil {
+			u.gunluk("sürüm denetimi: " + err.Error())
+			hata = "GitHub'a ulaşılamadı."
+		}
+		u.kilit.Lock()
+		yeni := u.yeni
+		u.kilit.Unlock()
+		u.yaz(w, map[string]any{"yeni": yeni, "hata": hata})
+	case "POST /guncelle":
+		hata := u.guncelle()
+		u.yaz(w, map[string]any{"hata": hata})
+		if hata == "" {
+			// Hata koduyla çıkınca launchd (KeepAlive) süreci yeni dosyadan yeniden başlatır.
+			go func() { time.Sleep(300 * time.Millisecond); os.Exit(3) }()
+		}
 	case "POST /kur":
 		var k struct {
 			Ad, Ag string
@@ -567,6 +586,13 @@ func (u *Uyg) dongu() {
 		u.olc()
 		if k%3 == 0 {
 			u.soyle()
+		}
+		if u.denetimVakti() {
+			go func() {
+				if err := u.denetle(); err != nil {
+					u.gunluk("sürüm denetimi: " + err.Error())
+				}
+			}()
 		}
 		time.Sleep(u.aralik)
 	}

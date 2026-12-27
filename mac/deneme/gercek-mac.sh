@@ -48,6 +48,28 @@ case "$PROG" in *M-*) olmadi "program adında bozuk harf var";; *"İnternet Gös
 echo "  ℹ️ nettop örneği:"; nettop -P -L 1 -x -t wifi -t wired -J bytes_in,bytes_out 2>&1 | head -4 | sed 's/^/     /'
 echo "  ℹ️ yerel ağ izni: $(al "d['durum']['izin']")"
 
+echo "Güncelleme"
+# Sahte sürüm sunucusu: uygulama güncellemeyi GitHub yerine buradan alır.
+Y=$(mktemp -d); python3 -m http.server 8099 --bind 127.0.0.1 --directory "$Y" >/dev/null 2>&1 & SUNUCU=$!
+PL="$HOME/Library/LaunchAgents/com.internetgostergesi.arka.plist"
+/usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" -c "Add :EnvironmentVariables:INTERNETGOSTERGESI_GUNCEL string http://127.0.0.1:8099/son.json" "$PL"
+launchctl bootout "$AJAN"; bekle "launchctl bootstrap gui/$(id -u) '$PL'"; launchctl kickstart "$AJAN"; bekle "[ \"\$(al \"d['durum']['kurulu']\")\" = True ]"
+yayin(){ cp "$1" "$Y/y.zip"; echo "{\"tag_name\":\"v99.0.0\",\"assets\":[{\"name\":\"InternetGostergesi-Mac.zip\",\"digest\":\"sha256:${2:-$(shasum -a 256 "$1" | cut -d' ' -f1)}\",\"browser_download_url\":\"http://127.0.0.1:8099/y.zip\"}]}" > "$Y/son.json"; }
+iste(){ curl -s -m 60 -H "$KOKEN" -d '' "$ADRES/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['$2'])"; }
+dosya(){ stat -f %i "$UYG/Contents/MacOS/InternetGostergesi"; }
+ONCEKI=$(dosya); yayin "$ZIP" 0000000000000000000000000000000000000000000000000000000000000000
+[ "$(iste guncel yeni)" = 99.0.0 ] && tamam "yeni sürümü gördü" || olmadi "yeni sürümü görmedi"
+C=$(iste guncelle hata); case "$C" in *"dosya bozuk"*) [ "$(dosya)" = "$ONCEKI" ] && tamam "özeti tutmayan dosyayı kurmadı" || olmadi "dosya değişmiş";; *) olmadi "bozuk dosya: $C";; esac
+B=$(mktemp -d); ditto -x -k "$ZIP" "$B"; echo x >> "$B/InternetGostergesi.app/Contents/Resources/simge.icns"; (cd "$B" && zip -qry b.zip InternetGostergesi.app); yayin "$B/b.zip"
+C=$(iste guncelle hata); case "$C" in *imza*) [ "$(dosya)" = "$ONCEKI" ] && tamam "imzası bozuk sürümü kurmadı" || olmadi "dosya değişmiş";; *) olmadi "imzası bozuk: $C";; esac
+yayin "$ZIP"; BAS1=$(al "d['durum']['basladi']"); C=$(iste guncelle hata); [ -z "$C" ] && tamam "güncelledi" || { olmadi "güncelleme: $C"; cat "$VERI/hata.log"; }
+bekle "[ \"\$(al \"d['durum']['kurulu'] and d['durum']['basladi']!=$BAS1\")\" = True ]" && tamam "yeni süreç devraldı" || { olmadi "yeni süreç başlamadı"; launchctl print "$AJAN" | head -40; }
+[ "$(dosya)" != "$ONCEKI" ] && tamam "dosya değişti" || olmadi "dosya aynı kalmış"
+dene "güncellenen kopyanın imzası geçerli" codesign --verify --deep --strict "$UYG"
+[ "$(al "d['ayar']['ad'],d['ayar']['ortak']['paket']")" = "Deneme 500" ] && tamam "ayarlar duruyor" || olmadi "ayarlar: $(al "d['ayar']")"
+[ ! -e "$UYG.yeni" ] && [ ! -e "$UYG.eski" ] && tamam "geçici klasör kalmadı" || olmadi "geçici klasör kaldı"
+kill $SUNUCU
+
 echo "Yeniden açma ve kaldırma"
 launchctl kickstart -k "$AJAN"; bekle "[ \"\$(al \"d['durum']['kurulu']\")\" = True ]"; sleep 2
 [ "$(al "sum(g['i'] for a in d['depo']['aglar'].values() for g in a.values())")" -ge "$SONRA" ] && tamam "yeniden başlayınca kayıt duruyor" || olmadi "kayıt kayboldu"

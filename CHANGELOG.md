@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## 3.2.0 (27 Aralık 2026)
+
+- **Tek tuşla güncelleme:** Yeni sürüm çıkınca ekranda "Güncelle" düğmesi belirir. İndirilen dosya doğrulanmadan kurulmaz, bir sorun olursa eski sürüm çalışmaya devam eder.
+- En altta sürüm numarası ve "Güncellemeleri denetle" düğmesi var.
+- Uygulama bunun için günde bir kez GitHub'a bakar. Kullanım bilgin gönderilmez.
+
 ## 3.1.0 (27 Aralık 2026)
 
 - **Kotasız internet:** Paketin sınırsızsa "Kotasız" seç. Kalan ve sahibi belli olmayan kısım kalkar, yalnız kimin ne kadar kullandığı görünür.

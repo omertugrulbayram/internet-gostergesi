@@ -22,7 +22,7 @@ using Baglanti = Windows.Networking.Connectivity.NetworkInformation;
 
 namespace InternetGostergesi
 {
-    static class Program
+    static partial class Program
     {
         const string AD = "İnternet Göstergesi", DUVAR = "Internet Gostergesi", KOK = "InternetGostergesi";
         const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run", KALDIR = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + KOK;
@@ -59,6 +59,7 @@ namespace InternetGostergesi
             izin = deneme || Kurulu && IzinVar();
             if (izin) yayin.DinlemeyeBasla();
 
+            if (Kurulu && !deneme) Task.Run((Action)GuncellemeSonrasi);
             Task.Run(() => Sun(sunucu));
             Task.Run(Dongu);
             if (!args.Contains("--arka") && !args.Contains("--devral") && !deneme) PencereAc();
@@ -113,6 +114,7 @@ namespace InternetGostergesi
             for (int k = 0; ; k++)
             {
                 if (Kurulu && DateTime.UtcNow - sonOkuma > TimeSpan.FromMinutes(20)) Oku();
+                if (Kurulu && !deneme && DateTime.UtcNow > denetimVakti) _ = Task.Run(() => { try { Denetle(); } catch (Exception e) { Gunluk("sürüm denetimi " + e.Message); } });
                 yayin.Soyle();
                 await Task.Delay(deneme ? 2000 : 60000);
             }
@@ -166,9 +168,14 @@ namespace InternetGostergesi
             while (true)
             {
                 var c = await s.GetContextAsync();
-                try { await Cevapla(c); }
-                catch (Exception e) { Gunluk(c.Request.RawUrl + " " + e); try { c.Response.StatusCode = 500; c.Response.Close(); } catch { } }
+                var is_ = Isle(c);
+                if (!c.Request.Url.AbsolutePath.StartsWith("/guncel")) await is_; // indirme sürerken ekran beklemesin
             }
+        }
+        static async Task Isle(HttpListenerContext c)
+        {
+            try { await Cevapla(c); }
+            catch (Exception e) { Gunluk(c.Request.RawUrl + " " + e); try { c.Response.StatusCode = 500; c.Response.Close(); } catch { } }
         }
 
         static async Task Cevapla(HttpListenerContext c)
@@ -189,6 +196,12 @@ namespace InternetGostergesi
                 case "POST /unut": var kim = Govde(q); lock (arkadaslar) { arkadaslar.Remove(kim); Json.Kaydet(arkadaslar, Yol("arkadaslar.json")); } await Yaz(c, new { }); break;
                 case "POST /acilis": AcilisYaz(Govde(q) == "1"); await Yaz(c, new { }); break;
                 case "POST /izin": await Task.Run((Action)IzinIste); await Yaz(c, new { izin }); break;
+                case "POST /guncel":
+                    string sorun = await Task.Run(() => { try { Denetle(); return ""; } catch (Exception e) { Gunluk("sürüm denetimi " + e.Message); return "GitHub'a ulaşılamadı."; } });
+                    await Yaz(c, new { yeni = yeniSurum, hata = sorun }); break;
+                case "POST /guncelle":
+                    string olmadi = await Task.Run((Func<string>)Guncelle);
+                    await Yaz(c, new { hata = olmadi }); if (olmadi == "") Environment.Exit(0); break;
                 case "POST /kur":
                     if (Kurulu) { Kapat(c, 409); return; }
                     var k = Json.Oku<Dictionary<string, object>>(Govde(q));
@@ -216,7 +229,7 @@ namespace InternetGostergesi
 
         static object Durum() => new
         {
-            kurulu = Kurulu, eskiVar = File.Exists(KuruluExe), izin, evde = Evde(), bagli = BagliAg(), surum = "3.1", platform = "windows",
+            kurulu = Kurulu, eskiVar = File.Exists(KuruluExe), izin, evde = Evde(), bagli = BagliAg(), surum = SURUM, yeni = yeniSurum, basladi = Basladi, platform = "windows",
             aglar = Baglanti.GetConnectionProfiles().Where(p => p.IsWlanConnectionProfile || p.NetworkAdapter?.IanaInterfaceType == 6).Select(p => p.ProfileName).Distinct().ToList(),
             acilis = AcilisVar()
         };
@@ -259,7 +272,7 @@ namespace InternetGostergesi
             Kisayol(Masaustu); Kisayol(BaslatMenusu); AcilisYaz(acilis);
             using (var r = Registry.CurrentUser.CreateSubKey(KALDIR))
             {
-                r.SetValue("DisplayName", AD); r.SetValue("DisplayIcon", KuruluExe); r.SetValue("DisplayVersion", "3.1.0"); r.SetValue("Publisher", AD);
+                r.SetValue("DisplayName", AD); r.SetValue("DisplayIcon", KuruluExe); r.SetValue("DisplayVersion", SURUM); r.SetValue("Publisher", AD);
                 r.SetValue("InstallLocation", KurulumKlasoru); r.SetValue("UninstallString", "\"" + KuruluExe + "\" --kaldir");
                 r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", (int)(new FileInfo(Ben).Length / 1024));
             }
@@ -316,7 +329,7 @@ namespace InternetGostergesi
             foreach (var f in new[] { "veri.json", "ayar.json", "ayar-v1.json", "arkadaslar.json", "hata.log" }) File.Delete(Yol(f));
             try { Directory.Delete(klasor); } catch { }
             // Çalışan exe kendini silemez; kapandıktan sonra yalnız bu dosyayı ve boş klasörünü sil.
-            Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + KuruluExe + "\" & rmdir \"" + KurulumKlasoru + "\"") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
+            Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + KuruluExe + "\" \"" + Eski + "\" & rmdir \"" + KurulumKlasoru + "\"") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         }
 
         /* ---------- pencere ve tepsi ---------- */

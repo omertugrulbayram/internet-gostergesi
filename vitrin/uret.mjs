@@ -10,6 +10,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'p
 const oku = (...y) => fs.readFileSync(path.join(KOK, ...y));
 
 /* ---------- canlı deneme: uygulamanın gerçek ekranı, uydurma veriyle ---------- */
+const SURUM = oku('paketle.py').toString().match(/SURUM[^"]*"([\d.]+)"/)[1];
 const sahte = `<script>
 // Uygulamanın yerel sunucusu yerine geçer. İsimler ve sayılar uydurmadır, sayfa yenilenince sıfırlanır.
 (()=>{const G=1024**3;let t=7;const r=()=>(t=(t*16807)%2147483647)/2147483647;
@@ -25,7 +26,7 @@ let ayar={id:'a',ad:'Ada',superbox:['Ev interneti'],ortak:{paket:1000,kalan:310,
 let i=5e9,o=4e8;const cevap=x=>({ok:true,json:async()=>JSON.parse(JSON.stringify(x)),text:async()=>''});
 window.fetch=async(u,s)=>{
   if(u==='/canli'){i+=Math.round(2e6+Math.random()*6e6);o+=Math.round(2e5+Math.random()*5e5);return cevap({ag:'Ev interneti',i,o,an:Date.now()})}
-  if(u==='/veri'){depo.okundu=new Date().toISOString();for(const k in arkadaslar)arkadaslar[k].son=Date.now()-3e4;return cevap({okuyor:false,depo,arkadaslar,ayar,durum:{platform:'windows',kurulu:true,eskiVar:true,izin:true,evde:true,bagli:'Ev interneti',surum:'deneme',aglar:['Ev interneti'],acilis:true}})}
+  if(u==='/veri'){depo.okundu=new Date().toISOString();for(const k in arkadaslar)arkadaslar[k].son=Date.now()-3e4;return cevap({okuyor:false,depo,arkadaslar,ayar,durum:{platform:'windows',kurulu:true,eskiVar:true,izin:true,evde:true,bagli:'Ev interneti',surum:'${SURUM}',yeni:'',basladi:1,aglar:['Ev interneti'],acilis:true}})}
   if(u==='/ayar')ayar=JSON.parse(s.body);if(u==='/unut')delete arkadaslar[s.body];return cevap({})};
 })();
 </script>
